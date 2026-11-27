@@ -3,8 +3,8 @@
 **Asignatura:** DSY1104 Desarrollo Fullstack II — Evaluación Parcial 2
 **Proyecto:** Magic-Shop (tienda online de cartas Magic: The Gathering)
 **Herramientas:** Jasmine 4.6 · Karma 6.4 · Chrome Headless · React Testing Library 16 · Istanbul (karma-coverage)
-**Arquitectura probada:** React + React Router consumiendo la API pública de Magic (catálogo de cartas) y el backend propio Spring Boot (inventario, usuarios con JWT, órdenes). Ambas APIs se simulan en memoria durante las pruebas del frontend; el backend tiene además sus propias pruebas (`mvn test`).
-**Fecha de ejecución:** 19-11-2026
+**Arquitectura probada:** React + React Router consumiendo la API pública de Magic (catálogo de cartas) y el backend propio Spring Boot (inventario, usuarios con JWT, órdenes). Ambas APIs se simulan en memoria durante las pruebas del frontend; el backend tiene además sus propias pruebas (`mvn test`: MockMvc con H2 y pruebas unitarias del JWT).
+**Fecha de ejecución:** 26-11-2026
 
 ---
 
@@ -12,18 +12,18 @@
 
 | Indicador                 | Resultado            |
 |---------------------------|----------------------|
-| Archivos de prueba        | 27                   |
-| Casos de prueba (`it`)    | 156                  |
-| Pruebas exitosas          | **156 / 156 (100%)** |
+| Archivos de prueba        | 28                   |
+| Casos de prueba (`it`)    | 165                  |
+| Pruebas exitosas          | **165 / 165 (100%)** |
 | Pruebas fallidas          | 0                    |
 | Tiempo de ejecución       | ≈ 2 s                |
 
 | Métrica de cobertura | %          | Cubierto / Total |
 |----------------------|------------|------------------|
-| Sentencias           | **95,20%** | 874 / 918        |
-| Ramas (branches)     | **91,72%** | 565 / 616        |
-| Funciones            | **93,57%** | 306 / 327        |
-| Líneas               | **96,23%** | 741 / 770        |
+| Sentencias           | **95,33%** | 900 / 944        |
+| Ramas (branches)     | **91,54%** | 574 / 627        |
+| Funciones            | **93,73%** | 314 / 335        |
+| Líneas               | **96,33%** | 763 / 792        |
 
 > Los valores se obtienen con `npm test`. El detalle por archivo queda en `coverage/html/index.html`.
 
@@ -36,7 +36,7 @@
 | `karma.conf.cjs`     | Define Jasmine como framework, Chrome Headless como navegador, empaqueta las pruebas con webpack + babel y genera los reportes `spec` (consola), `kjhtml` (HTML de Jasmine) y `coverage` (HTML, lcov y texto). |
 | `babel.config.cjs`   | Transforma JSX (`@babel/preset-react`) y, en el entorno `test`, instrumenta el código con `babel-plugin-istanbul` para medir cobertura (excluye los `*.spec.*`). |
 | `src/test/setup.js`  | Se carga antes de todas las pruebas: reinicia la API falsa, reemplaza `window.fetch` por ella (mock), limpia `localStorage` y desmonta los componentes después de cada caso. |
-| `src/test/apiFalsa.js` | **Mocks de ambas APIs en memoria**: el backend Spring Boot (`GET/POST/PATCH/DELETE /api/<recurso>[/:id]` con los filtros `campo=`, `_gte`, `_lte`, `_ne`, `_sort`, `_order`, desde `src/test/db.seed.json`; además `/api/auth/login`, `/registro` y `/me` con token, usuarios sin contraseña en las respuestas y el pago `POST /api/ordenes` que valida stock, calcula el total y descuenta el inventario como lo hace el servidor) y la API de Magic (`/v1/cards` con `name`, `types`, `page`, `pageSize` y header `Total-Count`; `/v1/cards/:id`), con 35 cartas de prueba. Así las pruebas no dependen de la red. |
+| `src/test/apiFalsa.js` | **Mocks de ambas APIs en memoria**: el backend Spring Boot (`GET/POST/PATCH/DELETE /api/<recurso>[/:id]` con los filtros `campo=`, `_gte`, `_lte`, `_ne`, `_sort`, `_order`, desde `src/test/db.seed.json`; además `/api/auth/login`, `/registro`, `/refresh` y `/me` con token (también un JWT falso con vencimiento para probar la renovación), usuarios sin contraseña en las respuestas y el pago `POST /api/ordenes` que valida stock, calcula el total y descuenta el inventario como lo hace el servidor) y la API de Magic (`/v1/cards` con `name`, `types`, `page`, `pageSize` y header `Total-Count`; `/v1/cards/:id`), con 35 cartas de prueba. Así las pruebas no dependen de la red. |
 | `src/test/utils.jsx` | Utilidades compartidas: `renderConProveedores` (Router en memoria + contextos), `esperarCarga` / `esperar` (esperan las respuestas asíncronas de la API), `iniciarSesionComo`, `precargarCarrito`, `productoFalso`, `datosApi` y `RutaActual`. |
 
 **Convenciones:**
@@ -55,7 +55,7 @@
 | `window.fetch.and.returnValue(Promise.reject(...))` | cliente.spec, CartContext.spec, Login.spec, App.spec | Simular que el backend está apagado y comprobar que la app muestra un error claro. |
 | `spyOn(productosApi, 'listar').and.returnValue(...)` | Productos.spec, PaginasTienda.spec | Entregar un catálogo controlado (o vacío) para probar la página aislada de los datos reales. |
 | `spyOn(window, 'confirm').and.returnValue(true/false)` | Admin.spec, AdminGestion.spec | Simular la confirmación del usuario al eliminar productos o usuarios (acepta / cancela). |
-| `jasmine.clock()` | Carrusel.spec | Controlar el tiempo para probar el avance automático del carrusel sin esperar. |
+| `jasmine.clock()` | Carrusel.spec, AuthContext.spec | Controlar el tiempo para probar el avance automático del carrusel y la renovación del token JWT sin esperar una hora. |
 | `spyOn(console, 'error')` | CartContext.spec | Silenciar el log esperado de React al probar un error controlado. |
 
 ---
@@ -128,6 +128,8 @@ La propuesta del docente pide pruebas de **renderizado, renderizado condicional,
 | Catálogo: combinar carta + inventario, snapshot, guardar en inventario (POST si es nueva, PATCH si existe) | catalogo.spec |
 | Pago: el front solo envía id y cantidad (el precio y el total los calcula el servidor); orden asociada al usuario del token; pago rechazado (simulado / sin stock) no toca el stock; carrito vacío o carta inexistente responden con error | pagos.spec |
 | Autenticación JWT: login y registro guardan el token, sesión confirmada con `/auth/me`, token inválido cierra la sesión, un usuario guardado sin token no tiene sesión | AuthContext.spec |
+| **Renovación del token JWT**: lectura del vencimiento (`exp`), espera de la mitad de la vida restante (mínimo 30 s), `POST /auth/refresh` con el token vigente, token nuevo guardado con la sesión abierta y sin renovación cuando el token no trae vencimiento | auth.spec, AuthContext.spec |
+| Formularios con autocompletar (`autocomplete`): registro y despacho del checkout | Registro.spec, CheckoutForm.spec |
 | Formulario de usuario: la contraseña es obligatoria al crear y opcional al editar | UsuarioForm.spec |
 | Filtro y orden del catálogo (texto, categoría, stock, precio con oferta, nombre) | Productos.spec |
 | Cálculo de reportes: ventas, ticket promedio, ventas por categoría, más vendidos | Admin.spec |
@@ -149,10 +151,10 @@ La propuesta del docente pide pruebas de **renderizado, renderizado condicional,
 |---------------------|-----------:|-------:|----------:|-------:|
 | `src/` (App)        | 100%       | 100%   | 100%      | 100%   |
 | `src/components`    | 98,56%     | 95,57% | 96,82%    | 99,13% |
-| `src/context`       | 95,83%     | 81,08% | 100%      | 97,40% |
-| `src/api`           | 98,12%     | 89,00% | 98,03%    | 99,23% |
+| `src/context`       | 96,39%     | 81,39% | 100%      | 97,75% |
+| `src/api`           | 98,22%     | 89,32% | 98,14%    | 99,28% |
 | `src/utils`         | 100%       | 94,33% | 100%      | 100%   |
-| `src/pages/tienda`  | 96,92%     | 91,73% | 94,64%    | 97,20% |
+| `src/pages/tienda`  | 96,95%     | 91,05% | 94,73%    | 97,22% |
 | `src/pages/admin`   | 87,60%     | 92,19% | 83,51%    | 89,41% |
 
 > Los porcentajes salen de la tabla por directorio de `coverage/coverage.txt`.

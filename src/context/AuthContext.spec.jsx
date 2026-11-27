@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AuthProvider, useAuth } from './AuthContext';
-import { datosApi } from '../test/apiFalsa';
+import { crearJwtFalso, datosApi } from '../test/apiFalsa';
+import { vencimientoDe } from '../api/auth';
+import { esperar } from '../test/utils';
 
 const montar = () => renderHook(() => useAuth(), { wrapper: AuthProvider });
 
@@ -92,5 +94,33 @@ describe('AuthContext', () => {
 
     expect(result.current.usuario.nombre).toBe('Felipe Andrés');
     expect(datosApi().usuarios.find((u) => u.id === 2).nombre).toBe('Felipe Andrés');
+  });
+
+  it('renueva el token (POST /auth/refresh) cuando le queda la mitad de su vida y sigue con la sesión abierta', async () => {
+    const viejo = crearJwtFalso(2, 3600);
+    localStorage.setItem('magicshop_token', viejo);
+    localStorage.setItem('magicshop_sesion', JSON.stringify({ id: 2, nombre: 'Felipe', email: 'comprador@magicshop.com', rol: 'cliente' }));
+
+    jasmine.clock().install();
+    try {
+      const { result } = montar();
+      jasmine.clock().tick(1801 * 1000); // pasó más de la mitad de la hora de vida del token
+      jasmine.clock().uninstall();
+
+      await esperar(() => localStorage.getItem('magicshop_token') !== viejo, 'El token no se renovó');
+      const llamadas = window.fetch.calls.allArgs().filter(([url]) => url === '/api/auth/refresh');
+      expect(llamadas.length).toBe(1);
+      expect(llamadas[0][1].headers.Authorization).toBe(`Bearer ${viejo}`);
+      expect(vencimientoDe(localStorage.getItem('magicshop_token'))).toBeGreaterThan(vencimientoDe(viejo));
+      expect(result.current.usuario.email).toBe('comprador@magicshop.com');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('no programa ninguna renovación si el token no es un JWT con vencimiento', async () => {
+    const { result } = montar();
+    await act(() => result.current.login('admin@magicshop.com', 'admin123')); // token-falso-1: sin "exp"
+    expect(window.fetch.calls.allArgs().some(([url]) => url === '/api/auth/refresh')).toBeFalse();
   });
 });

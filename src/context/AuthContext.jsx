@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authApi } from '../api/auth';
+import { authApi, esperaParaRenovar, vencimientoDe } from '../api/auth';
 import { setManejadorNoAutorizado, tokenStorage } from '../api/cliente';
 import { usuariosApi } from '../api/recursos';
 
@@ -43,6 +43,26 @@ export function AuthProvider({ children }) {
     }
     return () => setManejadorNoAutorizado(null);
   }, [logout]);
+
+  // Renovación del token: se pide uno nuevo (POST /auth/refresh) cuando le queda la mitad de su vida.
+  // Si el token ya no sirve, el cliente HTTP recibe un 401 y cierra la sesión.
+  const haySesion = Boolean(usuario);
+  const [renovaciones, setRenovaciones] = useState(0);
+  useEffect(() => {
+    const venceEn = haySesion ? vencimientoDe(tokenStorage.get() ?? '') : null;
+    if (!venceEn) return undefined;
+    const temporizador = setTimeout(async () => {
+      try {
+        const { token, usuario: actual } = await authApi.renovar();
+        tokenStorage.set(token);
+        setUsuario(guardarSesion(actual));
+        setRenovaciones((n) => n + 1);
+      } catch {
+        // 401: ya se cerró la sesión. Un error de red se reintenta en la próxima carga.
+      }
+    }, esperaParaRenovar(venceEn));
+    return () => clearTimeout(temporizador);
+  }, [haySesion, renovaciones]);
 
   function abrirSesion({ token, usuario: datos }) {
     tokenStorage.set(token);

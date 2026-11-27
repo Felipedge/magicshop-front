@@ -41,4 +41,15 @@ describe('Registro', () => {
     completarFormulario({ email: 'comprador@magicshop.com' });
     expect((await screen.findByRole('alert')).textContent).toContain('Ya existe una cuenta');
   });
+
+  it('los campos declaran autocompletar para que el navegador sugiera los datos y no la contraseña vieja', () => {
+    renderConProveedores(<Registro />, { ruta: '/registro' });
+    const auto = (etiqueta) => screen.getByLabelText(etiqueta).getAttribute('autocomplete');
+    expect(auto(/^Correo/)).toBe('email');
+    expect(auto(/^Nombre/)).toBe('given-name');
+    expect(auto(/^Apellidos/)).toBe('family-name');
+    expect(auto(/^Contraseña/)).toBe('new-password');
+    expect(auto(/^Confirmar contraseña/)).toBe('new-password');
+    expect(auto(/^Dirección/)).toBe('street-address');
+  });
 });

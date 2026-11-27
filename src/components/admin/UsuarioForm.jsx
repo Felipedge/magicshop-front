@@ -46,11 +46,11 @@ export default function UsuarioForm({ inicial, onSubmit, onCancelar, mostrarRol 
   return (
     <form onSubmit={enviar} noValidate>
       <div className="row">
-        <CampoFormulario className="col-md-6" id="run" etiqueta="RUN" placeholder="12345678-5" obligatorio value={valores.run} onChange={cambiar} error={errores.run} />
-        <CampoFormulario className="col-md-6" id="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
+        <CampoFormulario className="col-md-6" id="run" autoComplete="off" etiqueta="RUN" placeholder="12345678-5" obligatorio value={valores.run} onChange={cambiar} error={errores.run} />
+        <CampoFormulario className="col-md-6" id="email" autoComplete="off" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
         <CampoFormulario className="col-md-6" id="nombre" etiqueta="Nombre" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
         <CampoFormulario className="col-md-6" id="apellidos" etiqueta="Apellidos" obligatorio value={valores.apellidos} onChange={cambiar} error={errores.apellidos} />
-        <CampoFormulario className="col-md-6" id="password" type="password" etiqueta="Contraseña" obligatorio={!inicial?.id} placeholder={inicial?.id ? 'Dejar vacía para no cambiarla' : ''} value={valores.password} onChange={cambiar} error={errores.password} />
+        <CampoFormulario className="col-md-6" id="password" autoComplete="new-password" type="password" etiqueta="Contraseña" obligatorio={!inicial?.id} placeholder={inicial?.id ? 'Dejar vacía para no cambiarla' : ''} value={valores.password} onChange={cambiar} error={errores.password} />
         {mostrarRol && (
           <CampoFormulario
             className="col-md-6"

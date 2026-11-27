@@ -58,15 +58,15 @@ export default function Registro() {
         <Alerta mensaje={errorGeneral} />
         <form onSubmit={enviar} noValidate>
           <div className="row">
-            <CampoFormulario className="col-md-6" id="run" etiqueta="RUN" placeholder="12345678-5" obligatorio value={valores.run} onChange={cambiar} error={errores.run} />
-            <CampoFormulario className="col-md-6" id="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
-            <CampoFormulario className="col-md-6" id="nombre" etiqueta="Nombre" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
-            <CampoFormulario className="col-md-6" id="apellidos" etiqueta="Apellidos" obligatorio value={valores.apellidos} onChange={cambiar} error={errores.apellidos} />
-            <CampoFormulario className="col-md-6" id="password" type="password" etiqueta="Contraseña" obligatorio value={valores.password} onChange={cambiar} error={errores.password} />
-            <CampoFormulario className="col-md-6" id="confirmar" type="password" etiqueta="Confirmar contraseña" obligatorio value={valores.confirmar} onChange={cambiar} error={errores.confirmar} />
-            <CampoFormulario className="col-md-6" id="region" como="select" etiqueta="Región" obligatorio opciones={regiones} value={valores.region} onChange={cambiar} error={errores.region} />
-            <CampoFormulario className="col-md-6" id="comuna" como="select" etiqueta="Comuna" obligatorio opciones={comunas} value={valores.comuna} onChange={cambiar} error={errores.comuna} disabled={!valores.region} />
-            <CampoFormulario className="col-12" id="direccion" etiqueta="Dirección" obligatorio value={valores.direccion} onChange={cambiar} error={errores.direccion} />
+            <CampoFormulario className="col-md-6" id="run" autoComplete="off" etiqueta="RUN" placeholder="12345678-5" obligatorio value={valores.run} onChange={cambiar} error={errores.run} />
+            <CampoFormulario className="col-md-6" id="email" autoComplete="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
+            <CampoFormulario className="col-md-6" id="nombre" autoComplete="given-name" etiqueta="Nombre" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
+            <CampoFormulario className="col-md-6" id="apellidos" autoComplete="family-name" etiqueta="Apellidos" obligatorio value={valores.apellidos} onChange={cambiar} error={errores.apellidos} />
+            <CampoFormulario className="col-md-6" id="password" autoComplete="new-password" type="password" etiqueta="Contraseña" obligatorio value={valores.password} onChange={cambiar} error={errores.password} />
+            <CampoFormulario className="col-md-6" id="confirmar" autoComplete="new-password" type="password" etiqueta="Confirmar contraseña" obligatorio value={valores.confirmar} onChange={cambiar} error={errores.confirmar} />
+            <CampoFormulario className="col-md-6" id="region" autoComplete="address-level1" como="select" etiqueta="Región" obligatorio opciones={regiones} value={valores.region} onChange={cambiar} error={errores.region} />
+            <CampoFormulario className="col-md-6" id="comuna" autoComplete="address-level2" como="select" etiqueta="Comuna" obligatorio opciones={comunas} value={valores.comuna} onChange={cambiar} error={errores.comuna} disabled={!valores.region} />
+            <CampoFormulario className="col-12" id="direccion" autoComplete="street-address" etiqueta="Dirección" obligatorio value={valores.direccion} onChange={cambiar} error={errores.direccion} />
           </div>
           <button type="submit" className="btn btn-primary w-100">Registrarme</button>
         </form>

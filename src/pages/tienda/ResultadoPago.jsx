@@ -19,6 +19,9 @@ function OrdenNoEncontrada() {
   );
 }
 
+/** El backend identifica las órdenes con un UUID: se muestra un código corto; los ids numéricos mantienen el formato ORDER00006. */
+const codigoOrden = (id) => (/^\d+$/.test(String(id)) ? `ORDER${String(id).padStart(5, '0')}` : `ORDER-${String(id).slice(0, 8).toUpperCase()}`);
+
 export function PagoExitoso() {
   const { datos: orden, cargando, error } = useOrden();
   if (cargando || error) return <main className="container"><EstadoCarga cargando={cargando} error={error} /></main>;
@@ -27,7 +30,7 @@ export function PagoExitoso() {
   return (
     <main className="container my-4" style={{ maxWidth: 900 }}>
       <div className="card p-3 p-md-4">
-        <small className="text-muted text-end">Código orden: ORDER{String(orden.id).padStart(5, '0')}</small>
+        <small className="text-muted text-end">Código orden: {codigoOrden(orden.id)}</small>
         <h1 className="h4 text-success">✔ Se ha realizado la compra. nro #{orden.numero}</h1>
         <p className="text-muted small">Detalle de la compra</p>
         <ResumenOrden orden={orden} />

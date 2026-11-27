@@ -104,14 +104,33 @@ const sinPassword = ({ password, ...publico }) => publico; // eslint-disable-lin
 const errorApi = (status, message) => responder(status, { status, message });
 const tokenDe = (id) => `token-falso-${id}`;
 
-/** Id del usuario que envía la petición (a partir de "Authorization: Bearer token-falso-<id>"), o null. */
-function usuarioDelToken(opciones) {
-  const cabecera = opciones.headers?.Authorization ?? '';
-  const coincidencia = cabecera.match(/^Bearer token-falso-(\d+)$/);
-  return coincidencia ? Number(coincidencia[1]) : null;
+const base64url = (texto) => btoa(texto).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+/** JWT de mentira con el id del usuario ("uid") y su vencimiento dentro de `segundos`. Sirve para probar la renovación. */
+export function crearJwtFalso(uid, segundos = 7200) {
+  const exp = Math.floor(Date.now() / 1000) + segundos;
+  return `${base64url('{"alg":"HS256"}')}.${base64url(JSON.stringify({ uid, exp }))}.firma-falsa`;
 }
 
-/** /api/auth/login, /api/auth/registro y /api/auth/me */
+/**
+ * Id del usuario que envía la petición, o null. Acepta "Bearer token-falso-<id>" y un JWT falso
+ * (crearJwtFalso) que todavía no haya vencido.
+ */
+function usuarioDelToken(opciones) {
+  const cabecera = opciones.headers?.Authorization ?? '';
+  const simple = cabecera.match(/^Bearer token-falso-(\d+)$/);
+  if (simple) return Number(simple[1]);
+  const jwt = cabecera.match(/^Bearer ([\w-]+)\.([\w-]+)\.[\w-]+$/);
+  if (!jwt) return null;
+  try {
+    const { uid, exp } = JSON.parse(atob(jwt[2].replace(/-/g, '+').replace(/_/g, '/')));
+    return exp * 1000 > Date.now() ? uid : null;
+  } catch {
+    return null;
+  }
+}
+
+/** /api/auth/login, /api/auth/registro, /api/auth/refresh y /api/auth/me */
 function responderAuth(accion, metodo, cuerpo, opciones) {
   if (accion === 'login' && metodo === 'POST') {
     const usuario = db.usuarios.find((u) => u.email.toLowerCase() === cuerpo.email.toLowerCase());
@@ -125,6 +144,10 @@ function responderAuth(accion, metodo, cuerpo, opciones) {
     const nuevo = { ...cuerpo, email, id: siguiente, rol: 'cliente' };
     db.usuarios.push(nuevo);
     return responder(201, { token: tokenDe(nuevo.id), usuario: sinPassword(nuevo) });
+  }
+  if (accion === 'refresh' && metodo === 'POST') {
+    const usuario = db.usuarios.find((u) => u.id === usuarioDelToken(opciones));
+    return usuario ? responder(200, { token: crearJwtFalso(usuario.id), usuario: sinPassword(usuario) }) : errorApi(401, 'Debes iniciar sesión.');
   }
   if (accion === 'me' && metodo === 'GET') {
     const usuario = db.usuarios.find((u) => u.id === usuarioDelToken(opciones));

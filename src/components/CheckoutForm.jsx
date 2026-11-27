@@ -46,19 +46,19 @@ export default function CheckoutForm({ inicial = {}, total, onSubmit }) {
       <h5 className="mt-4">Información del cliente</h5>
       <p className="text-muted small">Completa la siguiente información</p>
       <div className="row">
-        <CampoFormulario className="col-md-6" id="nombre" etiqueta="Nombre" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
-        <CampoFormulario className="col-md-6" id="apellidos" etiqueta="Apellidos" obligatorio value={valores.apellidos} onChange={cambiar} error={errores.apellidos} />
-        <CampoFormulario className="col-md-6" id="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
+        <CampoFormulario className="col-md-6" id="nombre" autoComplete="given-name" etiqueta="Nombre" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
+        <CampoFormulario className="col-md-6" id="apellidos" autoComplete="family-name" etiqueta="Apellidos" obligatorio value={valores.apellidos} onChange={cambiar} error={errores.apellidos} />
+        <CampoFormulario className="col-md-6" id="email" autoComplete="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
       </div>
 
       <h5 className="mt-2">Dirección de entrega de los productos</h5>
       <p className="text-muted small">Ingrese dirección de forma detallada</p>
       <div className="row">
-        <CampoFormulario className="col-md-6" id="calle" etiqueta="Calle" obligatorio value={valores.calle} onChange={cambiar} error={errores.calle} />
-        <CampoFormulario className="col-md-6" id="departamento" etiqueta="Departamento (opcional)" placeholder="Ej: 603" value={valores.departamento} onChange={cambiar} />
-        <CampoFormulario className="col-md-6" id="region" como="select" etiqueta="Región" obligatorio opciones={regiones} value={valores.region} onChange={cambiar} error={errores.region} />
-        <CampoFormulario className="col-md-6" id="comuna" como="select" etiqueta="Comuna" obligatorio opciones={comunas} value={valores.comuna} onChange={cambiar} error={errores.comuna} disabled={!valores.region} />
-        <CampoFormulario className="col-12" id="indicaciones" como="textarea" etiqueta="Indicaciones para la entrega (opcional)" placeholder="Ej.: Entre calles, color del edificio, no tiene timbre." value={valores.indicaciones} onChange={cambiar} />
+        <CampoFormulario className="col-md-6" id="calle" autoComplete="address-line1" etiqueta="Calle" obligatorio value={valores.calle} onChange={cambiar} error={errores.calle} />
+        <CampoFormulario className="col-md-6" id="departamento" autoComplete="address-line2" etiqueta="Departamento (opcional)" placeholder="Ej: 603" value={valores.departamento} onChange={cambiar} />
+        <CampoFormulario className="col-md-6" id="region" autoComplete="address-level1" como="select" etiqueta="Región" obligatorio opciones={regiones} value={valores.region} onChange={cambiar} error={errores.region} />
+        <CampoFormulario className="col-md-6" id="comuna" autoComplete="address-level2" como="select" etiqueta="Comuna" obligatorio opciones={comunas} value={valores.comuna} onChange={cambiar} error={errores.comuna} disabled={!valores.region} />
+        <CampoFormulario className="col-12" id="indicaciones" autoComplete="off" como="textarea" etiqueta="Indicaciones para la entrega (opcional)" placeholder="Ej.: Entre calles, color del edificio, no tiene timbre." value={valores.indicaciones} onChange={cambiar} />
       </div>
 
       <div className="form-check mb-3">

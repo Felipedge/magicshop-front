@@ -32,9 +32,9 @@ export default function Contacto() {
       <h1 className="h2 mb-3">Contacto</h1>
       <Alerta tipo="success" mensaje={enviado ? '¡Gracias! Te responderemos a la brevedad.' : ''} onCerrar={() => setEnviado(false)} />
       <form onSubmit={enviar} noValidate className="card p-4">
-        <CampoFormulario id="nombre" etiqueta="Nombre completo" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
-        <CampoFormulario id="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
-        <CampoFormulario id="mensaje" como="textarea" etiqueta="Mensaje" obligatorio value={valores.mensaje} onChange={cambiar} error={errores.mensaje} />
+        <CampoFormulario id="nombre" autoComplete="name" etiqueta="Nombre completo" obligatorio value={valores.nombre} onChange={cambiar} error={errores.nombre} />
+        <CampoFormulario id="email" autoComplete="email" type="email" etiqueta="Correo" obligatorio value={valores.email} onChange={cambiar} error={errores.email} />
+        <CampoFormulario id="mensaje" autoComplete="off" como="textarea" etiqueta="Mensaje" obligatorio value={valores.mensaje} onChange={cambiar} error={errores.mensaje} />
         <small className="text-muted mb-3">{valores.mensaje.length}/500</small>
         <button type="submit" className="btn btn-primary">Enviar mensaje</button>
       </form>

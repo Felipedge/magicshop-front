@@ -75,6 +75,7 @@ Se crean al primer arranque del backend.
 
 - `POST /api/auth/login` y `POST /api/auth/registro` devuelven `{ token, usuario }`. El token JWT se guarda en `localStorage` y `src/api/cliente.js` lo envía en `Authorization: Bearer <token>` en cada petición.
 - Al cargar la app se confirma la sesión con `GET /api/auth/me`. Si el token venció o es inválido, la sesión se cierra.
+- **Renovación:** el front lee el vencimiento del token y, cuando le queda la mitad de su vida, pide uno nuevo con `POST /api/auth/refresh` (`AuthContext.jsx`). Así la sesión no se corta mientras la persona sigue en la tienda.
 - El rol que vale es el que informa el servidor. `ProtectedRoute` solo cambia lo que se ve: cada endpoint del backend valida el rol por su cuenta.
 
 ## API que consume
@@ -97,7 +98,7 @@ src/
 ├── App.jsx                Rutas de React Router (tienda y panel admin)
 ├── api/
 │   ├── cliente.js         Cliente fetch genérico: listar, obtener, crear, actualizar, eliminar (+ token JWT)
-│   ├── auth.js            login, registro y sesión (/auth/*)
+│   ├── auth.js            login, registro, sesión y renovación del token (/auth/*)
 │   ├── recursos.js        productosApi, categoriasApi, usuariosApi, ordenesApi
 │   ├── mtg.js             Cliente de la API de Magic: buscarCartas, obtenerCarta, precio por rareza
 │   ├── catalogo.js        Combina cartas + inventario: useCatalogo, useProducto, guardarEnInventario
@@ -111,6 +112,7 @@ src/
 ├── data/regiones.js       Regiones y comunas (dato estático)
 ├── utils/                 Formato de moneda y validaciones (RUN, correo, contraseña…)
 └── test/                  Configuración de pruebas y backend falso en memoria (apiFalsa.js, db.seed.json)
+estatico/                  Versión HTML/CSS/JS estática de la Parcial 1 (no es parte de la app React)
 docs/COBERTURA_TESTING.md  Documento de cobertura de testing
 ```
 
@@ -127,14 +129,11 @@ docs/COBERTURA_TESTING.md  Documento de cobertura de testing
 
 ## Despliegue en S3
 
-1. `VITE_API_URL=http://<ip-del-backend>/api npm run build`
-2. Subir el contenido de `dist/` a un bucket con *Static website hosting* activado.
-3. Poner `index.html` como documento de índice **y** de error (así funcionan las rutas de React Router al recargar).
-4. En el backend, `CORS_ORIGINS` debe ser la URL exacta del sitio de S3 (sin `/` al final).
+Paso a paso (compilar con `VITE_API_URL`, bucket, sitio estático y política de solo lectura) en [`DEPLOY.md`](DEPLOY.md). El backend se despliega primero (ver `DEPLOY.md` de `magicshop-back`); `CORS_ORIGINS` debe ser la URL exacta del sitio de S3.
 
 ## Notas
 
 - Solo la sesión (usuario sin contraseña y token) y el carrito se recuerdan en el navegador (localStorage); todos los demás datos vienen de las APIs.
 - En el checkout hay una casilla **"Simular pago rechazado"** para demostrar el flujo de pago con error.
 - La API de Magic puede tardar 1-3 segundos en responder; mientras tanto se muestra un indicador de carga.
-- Las páginas `main.html`, `login.html`, `admin.html` y `comprador.html` (con `style.css`) son la versión estática original del proyecto y no forman parte de la app React.
+- La carpeta `estatico/` (`main.html`, `login.html`, `admin.html`, `comprador.html` y `style.css`) guarda la versión HTML/CSS/JS estática de la Evaluación Parcial 1; no forma parte de la app React. Está fuera de la raíz a propósito: si estuvieran junto a `index.html`, Vite serviría `login.html` y `admin.html` al recargar `/login` o `/admin` en lugar de la app React.

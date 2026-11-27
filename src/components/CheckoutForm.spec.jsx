@@ -48,4 +48,14 @@ describe('CheckoutForm (formulario con validación)', () => {
 
     expect(onSubmit).toHaveBeenCalledOnceWith(jasmine.objectContaining(inicial), { simularRechazo: true });
   });
+
+  it('los campos de despacho declaran autocompletar (nombre, correo, calle, región y comuna)', () => {
+    render(<CheckoutForm total={5000} onSubmit={() => {}} />);
+    const auto = (etiqueta) => screen.getByLabelText(etiqueta).getAttribute('autocomplete');
+    expect(auto(/^Nombre/)).toBe('given-name');
+    expect(auto(/^Correo/)).toBe('email');
+    expect(auto(/^Calle/)).toBe('address-line1');
+    expect(auto(/^Región/)).toBe('address-level1');
+    expect(auto(/^Comuna/)).toBe('address-level2');
+  });
 });
